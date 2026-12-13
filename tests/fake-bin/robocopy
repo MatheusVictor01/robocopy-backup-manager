@@ -1,0 +1,27 @@
+#!/bin/sh
+# Robocopy FALSO para testes automatizados (somente sistemas POSIX).
+# O comportamento é definido pelo destino (2º argumento):
+#   *__long__*  imprime 1 linha e fica rodando até ser encerrado (somente sem /L)
+#   *__trap__*  ignora SIGTERM (para testar o prazo/SIGKILL do "stop")
+#   *__dxN__*   termina com exit code N
+#   demais      leva ~0,8 s e termina com exit code 1
+printf '%s\n' "$@" > "${FAKE_ARGS_FILE:-/dev/null}"
+echo "ROBOCOPY     ::     Robust File Copy"
+DRY=""
+for a in "$@"; do [ "$a" = "/L" ] && DRY=1; done
+if [ -z "$DRY" ]; then   # execução real (sem /L)
+  case "$2" in
+    *__long__*) printf '    New File \t\t 5\t\tarquivo_1.txt\r\n'; exec sleep 120 ;;
+    *__trap__*) trap '' TERM; printf '    New File \t\t 5\t\tarquivo_1.txt\r\n'; while true; do sleep 1; done ;;
+  esac
+fi
+sleep 0.4
+printf '    New File \t\t 5\t\tsa\202da.txt\r\n'
+echo "aviso no stderr" >&2
+sleep 0.4
+printf '               Total    Copied   Skipped  Mismatch    FAILED    Extras\r\n'
+printf '    Dirs :         3         1         2         0         0         0\r\n'
+printf '   Files :        10         4         6         0         0         0\r\n'
+printf '   Bytes :      6000      2500      3500         0         0         0\r\n'
+case "$2" in *__dx[0-9]*__*) rest="${2##*__dx}"; exit "${rest%%__*}";; esac
+exit 1
