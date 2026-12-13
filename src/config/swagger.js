@@ -22,6 +22,14 @@ const options = {
     servers: [{ url: `http://localhost:${PORT}`, description: 'Servidor local' }],
     tags: [{ name: 'Backup', description: 'Operações de backup via Robocopy' }],
     components: {
+      securitySchemes: {
+        bearerAuth: {
+          type: 'http',
+          scheme: 'bearer',
+          bearerFormat: 'JWT',
+          description: 'Informe o token JWT no formato: Bearer <token>',
+        },
+      },
       schemas: {
         BackupOptions: {
           type: 'object',
